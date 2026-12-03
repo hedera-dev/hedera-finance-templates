@@ -169,12 +169,19 @@ account that is not an authorised publisher submit an entry to the topic.
 `#forge-result` then shows the network's answer, which is
 `INVALID_SIGNATURE`, and states that nothing was added to the trail.
 
+**Connecting a wallet.** The header carries the app's one connect control, in the
+slot the scaffold's RainbowKit button takes elsewhere, on every page but
+`/regulator` — that page reads the public mirror node and holds no key, so a
+connect button there would suggest otherwise. `#connect-hashpack` is labelled
+`Connect Wallet`; once connected the header shows `#wallet-account-id`, the
+connected account id, beside a menu holding a HashScan link for it and
+`#disconnect-hashpack`. There is no EVM connect button: a wallet connected over
+RainbowKit could not be authorised as a publisher, since the topic's submit key
+is a Hedera key and an EVM address does not give one.
+
 **Signing with HashPack.** A signing-mode switch `#signing-mode` offers
 `Issuer` (the default) and `HashPack`. In HashPack mode the page shows:
 
-- `#connect-hashpack` — labelled `Connect HashPack`; once connected it offers
-  disconnecting instead
-- `#wallet-account-id` — the connected account id, linked to HashScan
 - `#authorize-publisher` — labelled `Authorise as publisher`
 - `#publishers` — the accounts currently allowed to publish to the topic. It
   matches the topic's submit key exactly: authorising a second wallet adds it to
@@ -354,7 +361,7 @@ page reload, within about five seconds of them reaching the mirror node.
   publishes and the holder is the account being audited.
 - *HashPack mode is safe before a wallet is connected.* With no wallet
   connected, `#authorize-publisher` and the actions in HashPack mode are
-  disabled and `#wallet-state` says to connect HashPack. When the WalletConnect
+  disabled and `#wallet-state` says to connect HashPack from the header. When the WalletConnect
   project id is not configured, `#wallet-config-error` names the variable to
   set, `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID`, and Issuer mode keeps working
   unaffected.
@@ -398,7 +405,7 @@ Steps 1–10 use the Sandbox, `/?view=sandbox`; step 11 walks the tour.
 9. Inspect the responses `/` received during all of the above for any private
    key.
 10. Switch `#signing-mode` to `HashPack` without connecting a wallet. Confirm
-    `#connect-hashpack` and `#wallet-state` are present, that
+    `#connect-hashpack` is in the header and `#wallet-state` is present, that
     `#authorize-publisher` and the actions are disabled, and that
     `#wallet-state` says to connect. If no WalletConnect project id is
     configured, confirm `#wallet-config-error` names
