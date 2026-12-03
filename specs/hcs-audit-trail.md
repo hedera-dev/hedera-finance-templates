@@ -33,12 +33,13 @@ Three parties:
 page, as described from **An explanation** on. Both act on the same desk, and
 `/regulator` is unchanged.
 
-**The tour** walks the desk one step at a time. `#tour-progress` shows six
-steps — `Set up`, `Refuse`, `Approve`, `Decide`, `Break it`, `Verify` — with
-finished ones ticked and the current one highlighted. The step follows the
-trail on the topic, not the tab: before setup it is `Set up`; until the trail
-holds a refused `transfer` or a successful `grant_kyc` for the holder it is
-`Refuse`; until it holds that `grant_kyc` it is `Approve`; until it holds a
+**The tour** walks the desk one step at a time. `#tour-progress` shows seven
+steps — `Set up`, `Refuse`, `Approve`, `Transfer`, `Decide`, `Break it`,
+`Verify` — with finished ones ticked and the current one highlighted. The step
+follows the trail on the topic, not the tab: before setup it is `Set up`; until
+the trail holds a refused `transfer` or a successful `grant_kyc` for the holder
+it is `Refuse`; until it holds that `grant_kyc` it is `Approve`; until it holds
+a successful `transfer` to the holder it is `Transfer`; until it holds a
 decision it is `Decide`; after that the reader moves freely between `Break it`
 and `Verify` from the stepper. Each step fits a 1440×900 window, with the
 step's action in a highlighted card and the exact calls in a collapsed "Under
@@ -57,13 +58,18 @@ checked in the browser against the hash of the message before it.
    `ACCOUNT_KYC_NOT_GRANTED_FOR_TOKEN`, and the refusal is logged.
 3. **Approve** — `#tour-reason`, the reason published with the entry,
    pre-filled, and `#tour-grant-kyc`, labelled `Grant KYC and log it`.
-4. **Decide** — a sanctions screening of the holder, `PASSED`, recorded off
+4. **Transfer** — `#tour-transfer-again`, labelled `Transfer and log it`,
+   repeats step 2's transfer now that the holder has KYC. It succeeds, the
+   holder's balance in `#desk-strip` becomes `100`, and the entry is the first
+   on the trail a regulator can check against the transaction's own transfer
+   legs rather than its result code alone.
+5. **Decide** — a sanctions screening of the holder, `PASSED`, recorded off
    chain: `#tour-authority`, pre-filled with the Issuer's account, and
    `#tour-evidence`, pre-filled with the hash of a sample report the page
    builds from the desk's ids, so it is the same after a reload.
    `#tour-sample-document` downloads that report; choosing a file replaces it.
    `#tour-decide`, labelled `Record the screening: PASSED`.
-5. **Break it** — an outsider account with no rights on the topic sends three
+6. **Break it** — an outsider account with no rights on the topic sends three
    real transactions, each in its own card with what it tries, the call it
    makes and its result: `#forge` submits a forged entry (`#forge-result`),
    `#take-over` sets the topic's submit key to its own (`#take-over-result`),
@@ -72,7 +78,7 @@ checked in the browser against the hash of the message before it.
    HashScan; an accepted one in amber; one that cannot run says why in neutral
    colours and does not count. A count says how many were tried and refused,
    and `#next-verify` moves on.
-6. **Verify** — the regulator's checks, run in the page from the mirror node:
+7. **Verify** — the regulator's checks, run in the page from the mirror node:
    `#tour-feed-status` (`VERIFIED`, `BROKEN` or `EMPTY`), the number of entries
    checked, and every entry with its three checks. `#tour-check-document`
    hashes the sample report again and `#tour-document-verdict` names the entry
@@ -412,13 +418,14 @@ Steps 1–10 use the Sandbox, `/?view=sandbox`; step 11 walks the tour.
     `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID`. Switch back and confirm Issuer-mode
     actions work again.
 11. Restart the server, open `/` and walk the tour: `#setup-audit`,
-    `#tour-transfer`, `#tour-grant-kyc`, `#tour-decide`. Confirm the trail holds
-    `issue`, a `transfer` with `ACCOUNT_KYC_NOT_GRANTED_FOR_TOKEN`, a
-    `grant_kyc` carrying the reason, and a `sanctions_check` with no `tx`. Run
-    the three attacks and confirm each result reads `INVALID_SIGNATURE` with a
-    HashScan link to a transaction the mirror node reports with that result,
-    and that the topic still has four messages, its submit key, and is not
-    deleted. Confirm `#tour-feed-status` is `VERIFIED`, and that the report from
+    `#tour-transfer`, `#tour-grant-kyc`, `#tour-transfer-again`, `#tour-decide`.
+    Confirm the trail holds `issue`, a `transfer` with
+    `ACCOUNT_KYC_NOT_GRANTED_FOR_TOKEN`, a `grant_kyc` carrying the reason, a
+    `transfer` with `SUCCESS` that took the holder's balance to `100`, and a
+    `sanctions_check` with no `tx`. Run the three attacks and confirm each
+    result reads `INVALID_SIGNATURE` with a HashScan link to a transaction the
+    mirror node reports with that result, and that the topic still has five
+    messages, its submit key, and is not deleted. Confirm `#tour-feed-status` is `VERIFIED`, and that the report from
     `#tour-sample-document`, chosen on `/regulator`, matches the decision.
 
 Completing a HashPack connection or signature is **not** checked: the checker

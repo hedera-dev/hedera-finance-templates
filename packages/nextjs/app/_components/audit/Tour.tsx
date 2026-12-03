@@ -25,13 +25,14 @@ import { decodeEntryBase64, sha256Hex } from "~~/services/hcsAudit/entry";
 import { hashscanTransactionUrl } from "~~/services/hcsAudit/mirror";
 import { type AuditEntry, type DeskState, MAX_REASON_LENGTH, isDecisionEvent } from "~~/services/hcsAudit/types";
 
-type Stage = "setup" | "refuse" | "approve" | "decide" | "break" | "verify";
+type Stage = "setup" | "refuse" | "approve" | "transferAgain" | "decide" | "break" | "verify";
 type Chapter = "break" | "verify";
 
 const STEPS: { stage: Stage; label: string }[] = [
   { stage: "setup", label: "Set up" },
   { stage: "refuse", label: "Refuse" },
   { stage: "approve", label: "Approve" },
+  { stage: "transferAgain", label: "Transfer" },
   { stage: "decide", label: "Decide" },
   { stage: "break", label: "Break it" },
   { stage: "verify", label: "Verify" },
@@ -102,8 +103,11 @@ function stageOf(desk: DeskState | null, entries: AuditEntry[] | null, chapter: 
   const kyc = entries.some(e => e.event === "grant_kyc" && e.result === "SUCCESS" && e.account === holder);
   // Once KYC is granted a transfer goes through, so the refusal can no longer be shown: the step is behind us.
   const refused = entries.some(e => e.event === "transfer" && e.result !== "SUCCESS");
+  // ...and until the same transfer has gone through, the granted KYC has not yet been shown doing anything.
+  const settled = entries.some(e => e.event === "transfer" && e.result === "SUCCESS" && e.account === holder);
   if (!kyc && !refused) return "refuse";
   if (!kyc) return "approve";
+  if (!settled) return "transferAgain";
   if (!entries.some(e => isDecisionEvent(e.event))) return "decide";
   return chapter;
 }
@@ -177,6 +181,8 @@ export function Tour() {
         <RefuseScreen ctx={ctx} trail={trail} />
       ) : stage === "approve" ? (
         <ApproveScreen ctx={ctx} trail={trail} />
+      ) : stage === "transferAgain" ? (
+        <TransferAgainScreen ctx={ctx} trail={trail} />
       ) : stage === "decide" ? (
         <DecideScreen ctx={ctx} trail={trail} />
       ) : stage === "break" ? (
@@ -280,6 +286,9 @@ function SetupScreen({ audit }: { audit: ReturnType<typeof useAuditDesk> }) {
               </li>
               <li>
                 <strong>Approve</strong>: grant KYC, with the reason why.
+              </li>
+              <li>
+                <strong>Transfer</strong>: the same transfer again, now that it is allowed.
               </li>
               <li>
                 <strong>Decide</strong>: a decision the ledger never sees.
@@ -426,6 +435,60 @@ ${SUBMIT_CODE}`}
   );
 }
 
+/**
+ * The same transfer as step 2, after KYC. Without it the tour would show the rule refusing and never show it
+ * allowing, the holder's balance would stay at zero all the way through, and the trail would carry no successful
+ * transfer — so the regulator's strongest check, the one that reads the transaction's own legs, would have nothing
+ * to run against.
+ */
+function TransferAgainScreen({ ctx, trail }: { ctx: Ctx; trail: Parameters<typeof ChainCard>[0]["messages"] }) {
+  const { desk, busyKey, results, go } = ctx;
+  return (
+    <Columns
+      main={
+        <>
+          <StepCard step={4} total={TOTAL} who="Issuer" title={`Transfer the same ${TRANSFER} tokens again`}>
+            <p className="m-0 text-base-content/80 max-w-2xl">
+              Nothing about the transfer has changed: same token, same amount, same two accounts. The only thing that
+              changed is the KYC flag the network checks before it moves anything. This entry is also the first one on
+              the trail that a regulator can check against the transaction&apos;s own transfer legs — token, account and
+              amount together, rather than just a result code.
+            </p>
+            <div className="flex flex-wrap gap-3 items-center">
+              <button
+                id="tour-transfer-again"
+                type="button"
+                className="btn btn-primary"
+                disabled={busyKey !== null || results.transferAgain?.ok === true}
+                onClick={() =>
+                  void go("transferAgain", () => record({ kind: "action", action: "transfer", amount: TRANSFER }))
+                }
+              >
+                <Busy on={busyKey === "transferAgain"} />
+                Transfer and log it
+              </button>
+            </div>
+            <Logged result={results.transferAgain} />
+            <Refusal id="tour-transfer-again-error" result={results.transferAgain} />
+          </StepCard>
+          <UnderTheHood
+            title="the calls this step makes"
+            code={`const result = await new TransferTransaction()   // the same call as step 2
+  .addTokenTransfer(token, issuer, -${TRANSFER})
+  .addTokenTransfer(token, "${desk.holderAccountId}", ${TRANSFER})
+  .execute(client);                   // SUCCESS: the holder has KYC now
+
+const entry = { v: 2, event: "transfer", token, account, amount: ${TRANSFER},
+  tx: result.transactionId, result: "SUCCESS", prev: sha256(previousMessageBytes) };
+${SUBMIT_CODE}`}
+          />
+        </>
+      }
+      aside={<ChainCard messages={trail} />}
+    />
+  );
+}
+
 function DecideScreen({ ctx, trail }: { ctx: Ctx; trail: Parameters<typeof ChainCard>[0]["messages"] }) {
   const { desk, busyKey, results, go } = ctx;
   const issuer = desk.publishers.find(p => p.role === "issuer")?.accountId ?? "";
@@ -447,7 +510,7 @@ function DecideScreen({ ctx, trail }: { ctx: Ctx; trail: Parameters<typeof Chain
     <Columns
       main={
         <>
-          <StepCard step={4} total={TOTAL} who="Compliance officer" title="Record a decision the ledger never sees">
+          <StepCard step={5} total={TOTAL} who="Compliance officer" title="Record a decision the ledger never sees">
             <p className="m-0 text-base-content/80 max-w-2xl">
               A sanctions screening of the holder passed. Nothing executes, so there is no transaction and nothing for a
               mirror node to show: the entry is the only record. It carries the authority that approved it and the hash
@@ -573,7 +636,7 @@ function BreakScreen({ ctx, entries, onNext }: { ctx: Ctx; entries: number; onNe
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-4 items-end justify-between">
         <div className="flex flex-col gap-1 max-w-4xl">
-          <Label>Step 5 of {TOTAL} · optional</Label>
+          <Label>Step 6 of {TOTAL} · optional</Label>
           <h2 className="m-0 text-xl font-bold">Try to break it</h2>
           <p className="m-0 text-sm text-base-content/80">
             An outsider with no rights on the topic tries to write to the trail, take it over, or delete it. Each
@@ -656,7 +719,7 @@ function VerifyScreen({ desk }: { desk: Ready }) {
     <Columns
       main={
         <>
-          <StepCard step={6} total={TOTAL} who="Regulator" title="Verify the trail as the regulator">
+          <StepCard step={7} total={TOTAL} who="Regulator" title="Verify the trail as the regulator">
             <p className="m-0 text-base-content/80 max-w-2xl">
               This page now does what the regulator&apos;s feed does, in your browser: it reads every message from the
               public mirror node and checks each one. No key, no account, and nothing from this app&apos;s server.
