@@ -319,7 +319,9 @@ the first time. It shows one next action at a time instead of every control.
 The steps:
 
 1. **Set up** — the setup card, as in the Sandbox, with `#setup-desk` and the
-   seven-step checklist, beside a list of the five steps that follow.
+   seven-step checklist, beside who the three parties are — the lender, the
+   borrower, and the repo contract that holds nothing — and a list of the five
+   steps that follow.
 2. **Pledge** — `#pledge-amount` (default `10`) and `#pledge-collateral`. A
    picture of the borrower's bills, one tile per bill, with a padlock on each
    bill under hold, and the lender's bills beside them. Beside it, an optional

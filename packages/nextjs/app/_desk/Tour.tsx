@@ -20,6 +20,7 @@ import {
 import { Stat, show, txLink } from "./ui";
 import { usePreview } from "./useDesk";
 import { WalletCard, useWalletPledge } from "./wallet";
+import { BILLS_ISSUED, BORROWER_CASH_USD, LENDER_CASH_USD } from "~~/services/repo/constants";
 import type { ActionRequest, ActionResult, DeskView, Snapshot } from "~~/types/repo";
 
 type Stage = "setup" | "pledge" | "borrow" | "break" | "stress" | "resolve";
@@ -255,28 +256,50 @@ function SetupScreen({
         </>
       }
       aside={
-        <Panel title="What happens next" caption="Five steps, one action each.">
-          <ol className="m-0 pl-5 list-decimal flex flex-col gap-2 text-sm">
-            <li>
-              <strong>Pledge</strong>: lock the 10 bills in the borrower&apos;s own wallet.
-            </li>
-            <li>
-              <strong>Borrow</strong>: the lender lends $9,600 of stablecoin against them.
-            </li>
-            <li>
-              <strong>Break it</strong>: try three ways around the pledge. Each should be refused.
-            </li>
-            <li>
-              <strong>Stress it</strong>: play the market and push the loan over the line.
-            </li>
-            <li>
-              <strong>Resolve</strong>: repay, or let the lender liquidate.
-            </li>
-          </ol>
-          <p className="m-0 text-xs text-base-content/70">
-            10 seconds of real time is one day of the bill&apos;s life.
-          </p>
-        </Panel>
+        <>
+          <Panel
+            title="Who is who"
+            caption="One demo account the app creates, your operator account, and a contract that holds nothing."
+          >
+            <ul className="m-0 pl-5 list-disc flex flex-col gap-1.5 text-sm">
+              <li>
+                <strong>Lender</strong>: your operator account. Deploys everything, pays every fee, starts with $
+                {LENDER_CASH_USD.toLocaleString("en-US")} of stablecoin, and is the destination of every hold.
+              </li>
+              <li>
+                <strong>Borrower</strong>: a demo account the app creates. Starts with {BILLS_ISSUED.toString()} bills
+                and ${BORROWER_CASH_USD.toLocaleString("en-US")} for interest, and signs the pledge. Your own MetaMask
+                can take this part instead.
+              </li>
+              <li>
+                <strong>Repo contract</strong>: escrow on the hold. Holds no role on the bill, is not on its control
+                list, and never takes custody.
+              </li>
+            </ul>
+          </Panel>
+          <Panel title="What happens next" caption="Five steps, one action each.">
+            <ol className="m-0 pl-5 list-decimal flex flex-col gap-2 text-sm">
+              <li>
+                <strong>Pledge</strong>: lock the 10 bills in the borrower&apos;s own wallet.
+              </li>
+              <li>
+                <strong>Borrow</strong>: the lender lends $9,600 of stablecoin against them.
+              </li>
+              <li>
+                <strong>Break it</strong>: try three ways around the pledge. Each should be refused.
+              </li>
+              <li>
+                <strong>Stress it</strong>: play the market and push the loan over the line.
+              </li>
+              <li>
+                <strong>Resolve</strong>: repay, or let the lender liquidate.
+              </li>
+            </ol>
+            <p className="m-0 text-xs text-base-content/70">
+              10 seconds of real time is one day of the bill&apos;s life.
+            </p>
+          </Panel>
+        </>
       }
     />
   );
