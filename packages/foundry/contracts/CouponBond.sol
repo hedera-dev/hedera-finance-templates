@@ -75,6 +75,7 @@ contract CouponBond is Ownable, ReentrancyGuard {
     event Stopped();
     event CouponUnpaid(uint256 indexed coupon, address indexed holder, uint256 amount);
     event Claimed(address indexed holder, uint256 amount);
+    event RemainderWithdrawn(address indexed to, uint256 stablecoinAmount, uint256 hbarAmount);
 
     error NotCreated();
     error NotRunning();
@@ -86,6 +87,7 @@ contract CouponBond is Ownable, ReentrancyGuard {
     error AssociateFailed(uint256 responseCode);
     error DeleteScheduleFailed(int64 responseCode);
     error NothingToClaim();
+    error StillRunning();
 
     constructor(
         address issuer,
@@ -220,6 +222,23 @@ contract CouponBond is Ownable, ReentrancyGuard {
         totalUnpaid -= amount;
         if (!stablecoin.transfer(holder, amount)) revert TransferFailed();
         emit Claimed(holder, amount);
+    }
+
+    /// @notice Once the bond has stopped or matured, sends the issuer whatever is left: stablecoin above
+    /// what holders can still claim, and the HBAR kept for scheduled calls. Issuer only. Money owed to a
+    /// holder (`totalUnpaid`) never leaves through here; it stays claimable with `claimFor`.
+    function withdrawRemainder(address payable to) external onlyOwner nonReentrant {
+        if (status != Status.STOPPED && status != Status.MATURED) revert StillRunning();
+        if (to == address(0)) revert ZeroAddress();
+        uint256 balance = stablecoin.balanceOf(address(this));
+        uint256 amount = balance > totalUnpaid ? balance - totalUnpaid : 0;
+        if (amount > 0 && !stablecoin.transfer(to, amount)) revert TransferFailed();
+        uint256 hbar = address(this).balance;
+        if (hbar > 0) {
+            (bool ok,) = to.call{ value: hbar }("");
+            if (!ok) revert TransferFailed();
+        }
+        emit RemainderWithdrawn(to, amount, hbar);
     }
 
     /// A transfer that reverts and one that returns false are the same answer: not paid.
