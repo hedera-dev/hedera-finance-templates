@@ -290,8 +290,8 @@ described.
   Hedera's JSON-RPC relay `https://testnet.hashio.io/api`, using `viem`, which
   the project already depends on. Hedera charges for at least 80% of a
   transaction's gas limit, so set limits close to need: a bond deployment uses
-  about 7.2M gas (limit `8000000`); control-list and issue calls far less.
-  Expect about 7.4 HBAR per bond.
+  7.2–7.6M gas (limit `10000000`: at 8M, Hashio's dry run of it fails on some
+  days); control-list and issue calls far less. Expect about 8.2 HBAR per bond.
 - `HEDERA_OPERATOR_KEY` must be an ECDSA key — raw hex with or without `0x`, or
   DER-encoded ECDSA — because JSON-RPC transactions are ECDSA-signed. An ED25519
   key is refused at start with a readable `#config-error`.
