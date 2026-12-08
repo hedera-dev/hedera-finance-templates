@@ -24,7 +24,8 @@ export const ROLE_CONTROL_LIST = "0x6ed9a91e996c6475ecdc28ecbdbe9bd1122fc62b30cd
 // Hedera charges for at least 80% of a transaction's gas limit, so these are kept close to the
 // actual need rather than padded generously (values for control-list/issue carried over from a
 // verified spike against this same factory; deploy limit per the spec).
-export const GAS_LIMIT_DEPLOY_BOND = 8_000_000n;
+/** A bond deploy uses 7.2–7.6M. At 8M, Hashio's dry run of it fails on some days, so it gets headroom. */
+export const GAS_LIMIT_DEPLOY_BOND = 10_000_000n;
 export const GAS_LIMIT_CONTROL_LIST = 400_000n;
 export const GAS_LIMIT_ISSUE = 1_500_000n;
 /** For the tour's attacks, which revert and so cannot be estimated. Measured at 74k–89k used. */
