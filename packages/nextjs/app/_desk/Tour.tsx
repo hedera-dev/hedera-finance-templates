@@ -828,8 +828,8 @@ function StressScreen({ ctx }: { ctx: Ctx }) {
               />
             </div>
             <span className="text-xs text-base-content/70">
-              A frozen feed goes stale after 60 seconds: top-ups and price liquidation stop; repay and term liquidation
-              still work.
+              Freezing pins the feed&apos;s last update three minutes back, past the 60-second limit, so it is stale at
+              once: top-ups and price liquidation stop; repay and term liquidation still work.
             </span>
             {last && ["freeze", "resume"].includes(last) ? failed(last) : null}
           </Panel>
