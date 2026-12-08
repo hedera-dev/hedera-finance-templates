@@ -866,8 +866,8 @@ will trip on it once, so the page spends a paragraph on it:
   DER-encoded ECDSA — because JSON-RPC transactions are ECDSA-signed; an ED25519
   key is refused at start with a readable `#config-error`.
 - Hedera charges for at least 80% of a transaction's gas limit, so set limits
-  close to the measured need. Measured on testnet: ATS `deployBond` 7.17–7.55M
-  (limit `10000000`: Hashio's dry run of it fails below about 9M); `issue` 450,916; `addToControlList` 110–127k;
+  close to the measured need. Measured on testnet: ATS `deployBond` 7.17–7.62M
+  (limit `10000000`: at 8M, Hashio's dry run of it fails on some days); `issue` 450,916; `addToControlList` 110–127k;
   `createHoldByPartition` 397–414k; `releaseHoldByPartition` 179,236;
   `executeHoldByPartition` 459,645; HRC-719 `associate()` 726,488; HTS
   `approve` 727,008; HTS `transferFrom` 45,140. A full setup deploys one ATS
