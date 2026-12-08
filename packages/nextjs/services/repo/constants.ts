@@ -34,7 +34,8 @@ export const ROLE_LABELS: Record<keyof typeof ROLES, string> = {
 export const ZERO_ADDRESS: Address = "0x0000000000000000000000000000000000000000";
 
 // Hedera bills at least 80% of the gas limit, so these sit close to the measured need.
-export const GAS_DEPLOY_ATS = 8_000_000n;
+/** A bond deploy uses 7.2–7.6M. At 8M, Hashio's dry run of it fails on some days, so it gets headroom. */
+export const GAS_DEPLOY_ATS = 10_000_000n;
 export const GAS_ISSUE = 520_000n;
 export const GAS_CONTROL_LIST = 150_000n;
 export const GAS_CREATE_HOLD = 480_000n;

@@ -866,12 +866,13 @@ will trip on it once, so the page spends a paragraph on it:
   DER-encoded ECDSA — because JSON-RPC transactions are ECDSA-signed; an ED25519
   key is refused at start with a readable `#config-error`.
 - Hedera charges for at least 80% of a transaction's gas limit, so set limits
-  close to the measured need. Measured on testnet: ATS `deployBond` 7,172,609
-  (limit `8000000`); `issue` 450,916; `addToControlList` 110–127k;
+  close to the measured need. Measured on testnet: ATS `deployBond` 7.17–7.62M
+  (limit `10000000`: at 8M, Hashio's dry run of it fails on some days); `issue` 450,916; `addToControlList` 110–127k;
   `createHoldByPartition` 397–414k; `releaseHoldByPartition` 179,236;
   `executeHoldByPartition` 459,645; HRC-719 `associate()` 726,488; HTS
   `approve` 727,008; HTS `transferFrom` 45,140. A full setup deploys one ATS
-  bond and one Studio stablecoin; budget about 25 HBAR.
+  bond and one Studio stablecoin: about 50 HBAR, and the operator needs 100 on
+  hand to start.
 - A transient relay failure arrives as an HTTP 400 carrying a `-32000` body, so
   the status alone cannot tell it apart from a revert. Classify it, retry only
   reads and simulations, and never retry by re-sending a transaction. An error
