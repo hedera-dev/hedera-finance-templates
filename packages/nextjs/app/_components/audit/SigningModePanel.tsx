@@ -1,15 +1,10 @@
 "use client";
 
-import { hashscanAccountUrl } from "~~/services/hcsAudit/mirror";
 import type { Publisher, SigningMode } from "~~/services/hcsAudit/types";
 
 type WalletInfo = {
   configured: boolean;
   accountId: string | null;
-  connecting: boolean;
-  initError: string | null;
-  connect: () => void;
-  disconnect: () => void;
 };
 
 type SigningModePanelProps = {
@@ -37,7 +32,7 @@ export const SigningModePanel = ({
   if (!wallet.configured) {
     walletStateText = "HashPack signing is not configured.";
   } else if (!wallet.accountId) {
-    walletStateText = "Connect HashPack to continue.";
+    walletStateText = "Connect HashPack from the header to continue.";
   } else if (!isAuthorized) {
     walletStateText = "Authorise this wallet as a publisher, then perform an action.";
   } else {
@@ -67,31 +62,6 @@ export const SigningModePanel = ({
             <p id="wallet-config-error" className="text-sm text-error">
               Set <code>NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID</code> to enable HashPack signing.
             </p>
-          )}
-
-          <button
-            id="connect-hashpack"
-            className="btn btn-sm btn-outline w-fit"
-            disabled={!wallet.configured || wallet.connecting}
-            onClick={() => (wallet.accountId ? wallet.disconnect() : wallet.connect())}
-          >
-            {wallet.connecting ? "Connecting…" : wallet.accountId ? "Disconnect HashPack" : "Connect HashPack"}
-          </button>
-          {wallet.initError && <p className="text-sm text-error">{wallet.initError}</p>}
-
-          {wallet.accountId && (
-            <div className="text-sm">
-              <span className="font-medium">Connected: </span>
-              <a
-                id="wallet-account-id"
-                href={hashscanAccountUrl(wallet.accountId)}
-                target="_blank"
-                rel="noreferrer"
-                className="link link-primary"
-              >
-                {wallet.accountId}
-              </a>
-            </div>
           )}
 
           <button

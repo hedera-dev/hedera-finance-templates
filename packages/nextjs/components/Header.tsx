@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bars3Icon, BugAntIcon, MagnifyingGlassIcon, ScaleIcon } from "@heroicons/react/24/outline";
+import { HederaConnectButton } from "~~/components/scaffold-hbar";
 import { useOutsideClick } from "~~/hooks/scaffold-hbar";
 
 type HeaderMenuLink = {
@@ -65,6 +66,7 @@ export const HeaderMenuLinks = () => {
  * Site header
  */
 export const Header = () => {
+  const pathname = usePathname();
   const burgerMenuRef = useRef<HTMLDetailsElement>(null);
   useOutsideClick(burgerMenuRef, () => {
     burgerMenuRef?.current?.removeAttribute("open");
@@ -102,6 +104,13 @@ export const Header = () => {
           <HeaderMenuLinks />
         </ul>
       </div>
+      {/* Not on the regulator's feed: it reads the public mirror node and holds no key, and a
+          connect button there would suggest otherwise. */}
+      {pathname !== "/regulator" && (
+        <div className="navbar-end grow mr-4">
+          <HederaConnectButton />
+        </div>
+      )}
     </div>
   );
 };
